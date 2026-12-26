@@ -1,5 +1,4 @@
 month,other_port_entries,gordie_howe_entries,windsor_total_entries,gordie_howe_share_pct,preliminary,prior_year_windsor_total,total_yoy_change_pct,prior_year_other_port_entries,other_ports_yoy_change_pct
-2024-10,108846,,108846,,false,122273,-10.98,122273,-10.98
 2024-11,98175,,98175,,false,124569,-21.19,124569,-21.19
 2024-12,89003,,89003,,false,106054,-16.08,106054,-16.08
 2025-01,98019,,98019,,false,119627,-18.06,119627,-18.06
@@ -23,3 +22,4 @@ month,other_port_entries,gordie_howe_entries,windsor_total_entries,gordie_howe_s
 2026-07,108561,4114,112675,3.65,false,89550,25.82,89550,21.23
 2026-08,88154,34817,122971,28.31,true,88090,39.6,88090,0.07
 2026-09,85476,40851,126327,32.34,true,94136,34.2,94136,-9.2
+2026-10,85396,46474,131870,35.24,true,101709,29.65,101709,-16.04

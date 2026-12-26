@@ -3,9 +3,9 @@
 How much of Windsor's truck traffic into Canada uses the Gordie Howe International Bridge? How does total traffic compare with the same month a year earlier?
 
 <!-- snapshot -->
-**September 2026 (preliminary)** · The Gordie Howe International Bridge accounted for **32.34%** of truck entries into Canada at Windsor (40,851 of 126,327). Total entries changed by **+34.20%** from September 2025.
+**October 2026 (preliminary)** · The Gordie Howe International Bridge accounted for **35.24%** of truck entries into Canada at Windsor (46,474 of 131,870). Total entries changed by **+29.65%** from October 2025.
 
-The bridge's share was 28.31% in August 2026, a month-to-month change of **+4.03 percentage points**.
+The bridge's share was 32.34% in September 2026, a month-to-month change of **+2.90 percentage points**.
 <!-- /snapshot -->
 
 ![Monthly truck entries at Windsor by crossing, with prior-year totals](chart.png)
