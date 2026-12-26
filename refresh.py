@@ -67,8 +67,15 @@ def query(folder):
     rows = list(csv.DictReader(StringIO(result.stdout)))
     if len(rows) != 24 or any(not r["windsor_total_entries"] for r in rows):
         raise ValueError("Missing or duplicate monthly records. Review the two source series.")
-    if not rows[-1]["gordie_howe_share_pct"] or not rows[-1]["total_yoy_change_pct"]:
-        raise ValueError("Latest month lacks a share or year-over-year comparison.")
+    for row in rows:
+        if not row["prior_year_windsor_total"] or not row["avg_daily_entries_3m"]:
+            raise ValueError(f"Incomplete comparison history for {row['month']}.")
+        if int(row["gordie_howe_yoy_delta"]) + int(row["other_ports_yoy_delta"]) != int(row["total_yoy_delta"]):
+            raise ValueError(f"Route changes do not reconcile for {row['month']}.")
+    required = ("gordie_howe_share_pct", "total_yoy_change_pct", "total_mom_change_pct",
+                "daily_mom_change_pct", "other_ports_mom_change_pct")
+    if any(not rows[-1][key] for key in required):
+        raise ValueError("Latest month lacks a share or comparison.")
     existing = ROOT / "monthly.csv"
     if existing.exists():
         old = list(csv.DictReader(existing.read_text(encoding="utf-8").splitlines()))
@@ -95,22 +102,52 @@ def date(row):
 
 
 def summary(rows):
-    current = rows[-1]
-    previous = rows[-2]
-    share = float(current["gordie_howe_share_pct"])
-    yoy = float(current["total_yoy_change_pct"])
+    current, previous = rows[-1], rows[-2]
+    period = date(current)
+    prior_month = date(previous)
     status = " (preliminary)" if current["preliminary"] == "true" else ""
-    text = (f"**{date(current):%B %Y}{status}** · The Gordie Howe International Bridge "
-            f"accounted for **{share:.2f}%** of truck entries into Canada at Windsor "
-            f"({int(current['gordie_howe_entries']):,} of "
-            f"{int(current['windsor_total_entries']):,}). "
-            f"Total entries changed by **{yoy:+.2f}%** from {date(current):%B} "
-            f"{date(current).year - 1}.")
-    if previous["month"] > "2026-07" and previous["gordie_howe_share_pct"]:
-        prior = float(previous["gordie_howe_share_pct"])
-        text += (f"\n\nThe bridge's share was {prior:.2f}% in {date(previous):%B %Y}, "
-                 f"a month-to-month change of **{share - prior:+.2f} percentage points**.")
-    return text
+
+    def change(key):
+        value = current[key]
+        return f"{float(value):+.2f}%" if value else "—"
+
+    rank = int(current["daily_rank_24m"])
+    daily = float(current["daily_mom_change_pct"])
+    daily_change = f"{'rose' if daily > 0 else 'fell'} {abs(daily):.2f}%" if daily else "held steady"
+    ranking = ("This was the highest daily average in the past 24 months." if rank == 1
+               else f"The daily average ranked {rank} out of the past 24 months.")
+    lines = [
+        f"## {period:%B %Y}{status}",
+        "",
+        f"Windsor recorded **{int(current['windsor_total_entries']):,} truck entries** "
+        f"({change('total_mom_change_pct')} from {prior_month:%B}, "
+        f"{change('total_yoy_change_pct')} year over year). "
+        f"Average traffic per calendar day **{daily_change}**, from "
+        f"{float(previous['avg_daily_entries']):,.0f} to {float(current['avg_daily_entries']):,.0f}.",
+        "",
+        f"{ranking} The three-month average was **{float(current['avg_daily_entries_3m']):,.0f} "
+        "entries per day**.",
+        "",
+        f"| Crossing | {prior_month:%b %Y} | {period:%b %Y} | Monthly change | "
+        f"Change in entries vs. {period:%b} {period.year - 1} |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for label, prefix, count in [
+        ("Gordie Howe Bridge", "gordie_howe", "gordie_howe_entries"),
+        ("Other Windsor ports", "other_ports", "other_port_entries"),
+        ("**Windsor total**", "total", "windsor_total_entries"),
+    ]:
+        prior = f"{int(previous[count]):,}" if previous[count] else "—"
+        lines.append(f"| {label} | {prior} | {int(current[count]):,} | "
+                     f"{change(prefix + '_mom_change_pct')} | "
+                     f"{int(current[prefix + '_yoy_delta']):+,} |")
+
+    share = f"Gordie Howe handled **{float(current['gordie_howe_share_pct']):.2f}%** of Windsor entries"
+    if current["gordie_howe_share_change_pp"]:
+        delta = float(current["gordie_howe_share_change_pp"])
+        share += f" ({delta:+.2f} percentage points from {prior_month:%B})"
+    lines.extend(["", share + "."])
+    return "\n".join(lines)
 
 
 def chart(rows, target):
@@ -133,7 +170,7 @@ def chart(rows, target):
               fontsize=11, labelcolor=ink)
     for i, r in enumerate(data):
         if r["gordie_howe_share_pct"]:
-            label = f"{float(r['gordie_howe_share_pct']):.1f}%"
+            label = f"{float(r['gordie_howe_share_pct']):.2f}%"
             if r["month"] == "2026-07":
                 label += "*"
             ax.annotate(label, (i, max(other[i]+bridge[i], prior[i])),
