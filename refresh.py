@@ -18,9 +18,10 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
 import benchmark
+import quality
 
 # Trucks entering Canada, all licence plates. See benchmark.sql for location names.
-VECTORS = (1296947283, 1951226056, 1296947208, 1296946653, 1296946668, 1296946473)
+VECTORS = tuple(int(v[1:]) for v in quality.VECTORS)
 ROOT = Path(__file__).resolve().parent
 URL = "https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip"
 DATA = "24100052.csv"
@@ -102,6 +103,7 @@ def query(folder):
     extract = run_sql(folder, source_sql)
     comparisons = run_sql(folder, (ROOT / "benchmark.sql").read_text(encoding="utf-8"))
     groups = benchmark.group_by_month(csv.DictReader(StringIO(comparisons)), rows)
+    quality.validate(csv.DictReader(StringIO(extract)), rows, groups)
     return rows, output, extract, comparisons, groups
 
 

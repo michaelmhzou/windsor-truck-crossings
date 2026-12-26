@@ -65,11 +65,30 @@ The bridge's share shows how traffic is distributed across Windsor. These counts
 
 ## How the analysis works
 
+GitHub Actions runs the monthly refresh. Both dashboards use the same checked results. If a check fails, the workflow stops before publishing a new release.
+
+```mermaid
+flowchart TD
+    A["Statistics Canada API or bulk CSV"] --> B["Python extracts 36 months"]
+    S["Saved extract for offline runs"] --> B
+    B --> C["DuckDB calculates 24 months of results"]
+    C --> D{"Python and dashboard checks pass?"}
+    D -->|No| E["Keep previous release"]
+    D -->|Yes| F["Publish CSVs, charts and README on GitHub"]
+    F --> G["Web dashboard on page load"]
+    F --> H["Power BI on refresh"]
+    style D fill:#fff4d8,stroke:#a46912,color:#432900
+    style E fill:#fae9e4,stroke:#a74935,color:#682817
+    style F fill:#dcf4ee,stroke:#007f78,color:#123e3b
+```
+
+[Data quality checks and recovery steps](DATA_QUALITY.md) · [Latest workflow runs](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml)
+
 | Stage | What happens | Files |
 |---|---|---|
 | Collect | Python requests 36 months of Statistics Canada data. The extra year supports annual comparisons for all 24 reported months. | [Refresh script](refresh.py) · [Saved extract](windsor_source.csv) |
 | Analyse | DuckDB calculates daily and rolling averages, year-over-year changes, bridge shares and location rankings. | [Windsor SQL](analysis.sql) · [Ontario SQL](benchmark.sql) |
-| Check | Python reconciles crossing totals and provincial counts. JavaScript tests check the reporting months, rankings, shares and dashboard exports. | [Benchmark checks](benchmark.py) · [Dashboard tests](tests/dashboard.test.mjs) |
+| Check | Python independently recalculates growth, shares and daily volumes from source counts. Dashboard tests check the reporting months, rankings, shares and exports. | [Source checks](quality.py) · [Python tests](tests/test_quality.py) · [Dashboard tests](tests/dashboard.test.mjs) |
 | Publish | GitHub Actions updates the tables, charts and figures above. The browser dashboard and Power BI model read the same two tables. | [Windsor CSV](monthly.csv) · [Ontario CSV](benchmark.csv) · [Workflow](.github/workflows/refresh.yml) |
 
 ## Data and method

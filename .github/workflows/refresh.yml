@@ -15,10 +15,13 @@ on:
       - analysis.sql
       - benchmark.sql
       - benchmark.py
+      - quality.py
       - refresh.py
       - requirements.txt
       - docs/data.mjs
       - tests/dashboard.test.mjs
+      - tests/test_quality.py
+      - powerbi/Windsor.SemanticModel/model.bim
       - .github/workflows/refresh.yml
 
 permissions:
@@ -39,6 +42,8 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
       - run: python refresh.py ${{ inputs.snapshot && '--snapshot' || '' }}
+      - name: Verify source data, calculations and rejection cases
+        run: python -m unittest discover -s tests -v
       - name: Check dashboard data before publication
         run: node --test tests/dashboard.test.mjs
       - name: Save updated results
