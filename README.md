@@ -1,8 +1,8 @@
 # Windsor Truck Border Crossings
 
-How fast is truck traffic into Canada growing at Windsor, and how is that traffic split between the Gordie Howe International Bridge and other ports?
+Is Windsor's truck traffic growing faster than traffic elsewhere in Ontario? How much of Windsor's volume uses the Gordie Howe International Bridge?
 
-For freight planners, monthly totals measure workload. Average entries per calendar day make months of different lengths comparable. The split by crossing shows where to investigate changes in demand.
+For freight planners, monthly totals measure workload. Average entries per calendar day make months of different lengths comparable. Comparing Windsor with the rest of the province helps distinguish local changes from broader trends.
 
 <!-- snapshot -->
 ## October 2026 (preliminary)
@@ -18,11 +18,11 @@ This was the highest daily average in the past 24 months. The three-month averag
 | **Windsor total** | 126,327 | 131,870 | +4.39% | +30,161 |
 
 Gordie Howe handled **35.24%** of Windsor entries (+2.90 percentage points from September).
-<!-- /snapshot -->
 
 ![Monthly truck entries at Windsor by crossing, with prior-year totals](chart.png)
+<!-- /snapshot -->
 
-[Monthly results · 24 months](monthly.csv) · [DuckDB query](analysis.sql) · [Statistics Canada table](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2410005201)
+[Windsor results](monthly.csv) · [Ontario comparisons](benchmark.csv) · [Windsor SQL](analysis.sql) · [Benchmark SQL](benchmark.sql) · [Statistics Canada table](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2410005201)
 
 ## How to use the numbers
 
@@ -32,6 +32,7 @@ Gordie Howe handled **35.24%** of Windsor entries (+2.90 percentage points from 
 | How busy was this month? | Daily rank and three-month trend | Rank 1 is the highest daily average in the 24-month window. The rolling daily rate divides three months of entries by all calendar days in those months. The rolling monthly figure averages the three monthly totals. |
 | Which crossings account for the annual change? | Change in entries by port group | Add the two differences from the same month a year ago to get Windsor's net change. The counts do not identify trucks that switched routes. |
 | Is the bridge gaining share? | Share change in percentage points | Compare unrounded shares for consecutive full months. July 2026 is partial, so the first full comparison is September versus August. |
+| Is Windsor following a province-wide trend? | Year-over-year growth and Ontario share | Compare Windsor with Ontario excluding Windsor. A higher share shows a change in the distribution of entries. It cannot tell us whether drivers changed routes. |
 
 For staffing decisions, check hourly volumes and wait times before changing shift coverage. Monthly averages can hide peak periods.
 
@@ -44,16 +45,31 @@ For staffing decisions, check hourly volumes and wait times before changing shif
 - The [SQL](analysis.sql) calculates previous-month values with `LAG` and three-month averages with calendar windows before filtering to 24 months. It ranks daily volumes within those 24 months. The two port groups must reconcile to the annual change before publication.
 - Blank comparisons indicate missing or inapplicable data, partial bridge months or a zero denominator. Before opening, the bridge contributes zero to Windsor's total and year-over-year change. Its share is undefined. These figures alone cannot establish the effect of the bridge opening.
 
+### Ontario benchmarks
+
+The comparison uses the same vehicle type, direction and licence-plate coverage for every location. Statistics Canada identifies Sarnia and Fort Erie as locations and Queenston as a bridge. Windsor combines two series.
+
+| Geography | Statistics Canada vector |
+|---|---|
+| Ontario, including all ports | `v1296946473` |
+| Sarnia | `v1296947208` |
+| Fort Erie | `v1296946653` |
+| Niagara Falls – Queenston Bridge | `v1296946668` |
+
+[Benchmark SQL](benchmark.sql) uses `LAG` with `PARTITION BY location` to compare each location with its own history. `RANK` compares the four selected locations within each month. Ontario shares use the published provincial total, which includes additional ports. Subtracting Windsor from that total gives the comparison group outside Windsor. Share changes use unrounded values and are expressed in percentage points.
+
+[The comparison CSV](benchmark.csv) has six rows per month for 24 months. Filter to rows with a rank to compare the four locations. Use the Ontario row alone for provincial totals. The `preliminary` flag applies to the current count and `province_preliminary` flags a preliminary share denominator.
+
 ## Refresh in the cloud
 
 GitHub Actions checks for new data on the **26th of each month at 9:30 a.m. Windsor time** (America/Toronto). It also runs when the analysis code changes on main.
 
-To refresh manually, open [Refresh Windsor crossings](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml), select **Run workflow** on **main** and confirm. The runner requests the latest 36 months from [Statistics Canada's Web Data Service](https://www.statcan.gc.ca/en/developers/wds), with the [full table](https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip) as a backup. DuckDB uses the extra year for prior-year comparisons. GitHub saves the extract, monthly results, chart and summary when they change. A failed run leaves the published results intact.
+To refresh manually, open [Refresh Windsor crossings](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml), select **Run workflow** on **main** and confirm. The runner requests the latest 36 months from [Statistics Canada's Web Data Service](https://www.statcan.gc.ca/en/developers/wds), with the [full table](https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip) as a backup. DuckDB uses the extra year for prior-year comparisons. GitHub saves the extract, both results tables, charts and summary when they change. A failed run leaves the published results intact.
 
-To rerun the analysis without contacting Statistics Canada, check **Rebuild using the saved extract** when starting the workflow. This uses [the archived Windsor observations](windsor_source.csv) and keeps the same reporting period.
+To rerun the analysis without contacting Statistics Canada, check **Rebuild using the saved extract** when starting the workflow. This uses [the archived Ontario and Windsor observations](windsor_source.csv) and keeps the same reporting period.
 
 ## Reproduce
 
-Use Python 3.12 and run `python -m pip install -r requirements.txt` followed by `python refresh.py`. To reproduce the published report from the compact extract, run `python refresh.py --snapshot`. To reuse a previously extracted `24100052.csv` in this folder, run `python refresh.py --local`. To inspect the SQL alone, load the main CSV with `.pick` in [DuckDB Web Shell](https://shell.duckdb.org/) and paste the query.
+Use Python 3.12 and run `python -m pip install -r requirements.txt` followed by `python refresh.py`. To reproduce the published report from the compact extract, run `python refresh.py --snapshot`. To reuse a previously extracted `24100052.csv` in this folder, run `python refresh.py --local`. To inspect the SQL alone, load the main CSV with `.pick` in [DuckDB Web Shell](https://shell.duckdb.org/) and run either SQL file.
 
 Source: Adapted from Statistics Canada, [Vehicles entering Canada by land, by vehicle type and licence plate](https://doi.org/10.25318/2410005201-eng). Calculations and chart by the project author.

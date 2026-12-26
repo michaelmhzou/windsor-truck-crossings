@@ -17,6 +17,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
+import benchmark
+
+# Trucks entering Canada, all licence plates. See benchmark.sql for location names.
+VECTORS = (1296947283, 1951226056, 1296947208, 1296946653, 1296946668, 1296946473)
 ROOT = Path(__file__).resolve().parent
 URL = "https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip"
 DATA = "24100052.csv"
@@ -26,7 +30,7 @@ SNAPSHOT = ROOT / "windsor_source.csv"
 
 
 def download(folder):
-    payload = [{"vectorId": v, "latestN": 36} for v in (1296947283, 1951226056)]
+    payload = [{"vectorId": v, "latestN": 36} for v in VECTORS]
     request = urllib.request.Request(API, data=json.dumps(payload).encode(),
                                      headers={**HEADERS, "Content-Type": "application/json"})
     try:
@@ -40,7 +44,7 @@ def download(folder):
                 for point in obj["vectorDataPoint"]:
                     writer.writerow([point["refPer"][:7], f"v{obj['vectorId']}",
                                      point["value"], "p" if point["symbolCode"] == 1 else ""])
-        print("Downloaded Windsor series from Statistics Canada.")
+        print("Downloaded Ontario and port series from Statistics Canada.")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"Web Data Service unavailable ({exc}). Trying the full table.")
         request = urllib.request.Request(URL, headers=HEADERS)
@@ -53,18 +57,22 @@ def download(folder):
         print("Downloaded full table from Statistics Canada.")
 
 
-def query(folder):
+def run_sql(folder, sql):
     cli = shutil.which("duckdb") or shutil.which("duckdb", path=sysconfig.get_path("scripts"))
     if not cli:
         raise RuntimeError("Install the packages listed in requirements.txt.")
     result = subprocess.run(
-        [cli, "-no-agent", "-batch", "-bail", "-csv", "-nullvalue", "",
-         "-c", (ROOT / "analysis.sql").read_text(encoding="utf-8")],
+        [cli, "-no-agent", "-batch", "-bail", "-csv", "-nullvalue", "", "-c", sql],
         cwd=folder, text=True, capture_output=True,
     )
     if result.returncode:
         raise RuntimeError(result.stderr)
-    rows = list(csv.DictReader(StringIO(result.stdout)))
+    return result.stdout
+
+
+def query(folder):
+    output = run_sql(folder, (ROOT / "analysis.sql").read_text(encoding="utf-8"))
+    rows = list(csv.DictReader(StringIO(output)))
     if len(rows) != 24 or any(not r["windsor_total_entries"] for r in rows):
         raise ValueError("Missing or duplicate monthly records. Review the two source series.")
     for row in rows:
@@ -82,19 +90,19 @@ def query(folder):
         if old and rows[-1]["month"] < old[-1]["month"]:
             raise ValueError("The source is older than the published results.")
     # Retain enough observations to reproduce every prior-year comparison.
+    selected = ", ".join(f"'v{vector}'" for vector in VECTORS)
     source_sql = f"""
         SELECT REF_DATE, VECTOR, "VALUE", SYMBOL
         FROM read_csv('24100052.csv', all_varchar = true)
-        WHERE VECTOR IN ('v1951226056', 'v1296947283')
+        WHERE VECTOR IN ({selected})
           AND strptime(REF_DATE, '%Y-%m') >=
               strptime('{date(rows[-1]):%Y-%m}', '%Y-%m') - INTERVAL '35 months'
         ORDER BY REF_DATE, VECTOR
     """
-    extract = subprocess.run(
-        [cli, "-no-agent", "-batch", "-bail", "-csv", "-nullvalue", "", "-c", source_sql],
-        cwd=folder, text=True, capture_output=True, check=True,
-    )
-    return rows, result.stdout, extract.stdout
+    extract = run_sql(folder, source_sql)
+    comparisons = run_sql(folder, (ROOT / "benchmark.sql").read_text(encoding="utf-8"))
+    groups = benchmark.group_by_month(csv.DictReader(StringIO(comparisons)), rows)
+    return rows, output, extract, comparisons, groups
 
 
 def date(row):
@@ -206,14 +214,21 @@ def main():
             shutil.copyfile(SNAPSHOT, folder / DATA)
         elif not args.local:
             download(folder)
-        rows, output, extract = query(ROOT if args.local else folder)
+        rows, output, extract, comparisons, groups = query(ROOT if args.local else folder)
         report = (ROOT / "README.md").read_text(encoding="utf-8")
         before, section = report.split("<!-- snapshot -->")
         _, after = section.split("<!-- /snapshot -->")
-        headline = summary(rows)
+        headline = "\n\n".join([
+            summary(rows),
+            "![Monthly truck entries at Windsor by crossing, with prior-year totals](chart.png)",
+            benchmark.summary(groups),
+        ])
         report = before + "<!-- snapshot -->\n" + headline + "\n<!-- /snapshot -->" + after
         chart(rows, folder / "chart.png")
+        benchmark.chart(groups, folder / "benchmark.png")
         shutil.copyfile(folder / "chart.png", ROOT / "chart.png")
+        shutil.copyfile(folder / "benchmark.png", ROOT / "benchmark.png")
+        (ROOT / "benchmark.csv").write_text(comparisons, encoding="utf-8", newline="\n")
         SNAPSHOT.write_text(extract, encoding="utf-8", newline="\n")
         (ROOT / "monthly.csv").write_text(output, encoding="utf-8", newline="\n")
         (ROOT / "README.md").write_text(report, encoding="utf-8", newline="\n")

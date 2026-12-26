@@ -13,6 +13,8 @@ on:
     branches: [main]
     paths:
       - analysis.sql
+      - benchmark.sql
+      - benchmark.py
       - refresh.py
       - requirements.txt
       - .github/workflows/refresh.yml
@@ -39,7 +41,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add windsor_source.csv monthly.csv chart.png README.md
+          git add windsor_source.csv monthly.csv chart.png benchmark.csv benchmark.png README.md
           if ! git diff --cached --quiet; then
             git commit -m "Refresh Windsor truck entries from Statistics Canada"
             git push
