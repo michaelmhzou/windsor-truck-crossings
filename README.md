@@ -14,7 +14,9 @@ The bridge's share was 32.34% in September 2026, a month-to-month change of **+2
 
 ## Refresh in the cloud
 
-Open [Refresh Windsor crossings](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml), select **Run workflow** on **main** and confirm. The same job runs when the analysis code changes on main. The runner requests the latest 36 months from [Statistics Canada's Web Data Service](https://www.statcan.gc.ca/en/developers/wds), with the [full table](https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip) as a backup. DuckDB uses the extra year for prior-year comparisons. GitHub saves the extract, monthly results, chart and summary when they change. A failed run leaves the published results intact.
+GitHub Actions checks for new data on the **26th of each month at 9:30 a.m. Windsor time** (America/Toronto). It also runs when the analysis code changes on main.
+
+To refresh manually, open [Refresh Windsor crossings](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml), select **Run workflow** on **main** and confirm. The runner requests the latest 36 months from [Statistics Canada's Web Data Service](https://www.statcan.gc.ca/en/developers/wds), with the [full table](https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip) as a backup. DuckDB uses the extra year for prior-year comparisons. GitHub saves the extract, monthly results, chart and summary when they change. A failed run leaves the published results intact.
 
 To rerun the analysis without contacting Statistics Canada, check **Rebuild using the saved extract** when starting the workflow. This uses [the archived Windsor observations](windsor_source.csv) and keeps the same reporting period.
 
