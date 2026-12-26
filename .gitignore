@@ -1,9 +1,0 @@
-# Source data is downloaded on demand
-24100052.csv
-24100052-eng.zip
-__pycache__/
-.venv/
-
-# Local Power BI caches, editor state and recovery files
-**/.pbi/
-**/*.pbix.tmp

@@ -1,2 +1,0 @@
-duckdb-cli==2.0.1
-matplotlib==3.11.0
