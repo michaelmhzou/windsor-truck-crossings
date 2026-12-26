@@ -1,6 +1,6 @@
 # Data quality for Windsor truck crossings
 
-[Project overview](README.md#how-the-analysis-works) · [Source series](README.md#data-and-method) · [Refresh history](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml)
+[Project overview](README.md#how-the-analysis-works) · [Source series](README.md#data-and-method) · [Refresh history](https://github.com/michaelmhzou/windsor-truck-crossings/actions/workflows/refresh.yml)
 
 **Publication rule.** A new release must reconcile with Statistics Canada's source counts and pass both test suites. GitHub Actions runs these checks before committing the extract, two result tables, two charts and monthly summary together. A failed check leaves the previous published results in place.
 
@@ -34,7 +34,7 @@ The [refresh script](refresh.py) runs both DuckDB queries. [Python validation](q
 
 **Bridge comparisons.** July 2026 counts towards Windsor's total and has a reported share. August was the first full month. September versus August was the first valid monthly comparison for bridge volume and share. Changes in share use unrounded percentages and are reported in percentage points.
 
-**Revisions.** A corrected count for the same reporting month is allowed. The workflow saves changed results in Git. Compare the [extract history](https://github.com/michaelmhzou/windsor-truck-crossings-2026/commits/main/windsor_source.csv) to distinguish a revised observation from a new month. A successful run can also leave the release unchanged.
+**Revisions.** A corrected count for the same reporting month is allowed. The workflow saves changed results in Git. Compare the [extract history](https://github.com/michaelmhzou/windsor-truck-crossings/commits/main/windsor_source.csv) to distinguish a revised observation from a new month. A successful run can also leave the release unchanged.
 
 ## Run the checks locally
 
@@ -56,7 +56,7 @@ After a model or visual change, open the [saved report](powerbi/Windsor.pbix) in
 
 ## If a refresh fails
 
-1. Open the [failed run](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml) and identify the first failing step. Note the month, location, vector or field in the error.
+1. Open the [failed run](https://github.com/michaelmhzou/windsor-truck-crossings/actions/workflows/refresh.yml) and identify the first failing step. Note the month, location, vector or field in the error.
 2. For a download failure, check whether the bulk ZIP fallback succeeded. For a count discrepancy, compare the affected series with [Statistics Canada table 24-10-0052-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2410005201). Keep missing counts blank while investigating.
 3. Run the saved extract through the checks to isolate input changes from code changes. If the saved data passes and the new release is incomplete, retry when the source is complete. If both fail, correct the query, validation or model and rerun both suites.
 4. Run **Refresh Windsor crossings** on `main` with the saved-extract option cleared to fetch current data. Verify the reporting month and preliminary status in the README and dashboard.

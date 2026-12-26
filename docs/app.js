@@ -1,7 +1,7 @@
 import {joinReports, exportRows, bridgeNote, rest} from './data.mjs'
 
 const $ = id => document.getElementById(id)
-const raw = 'https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/'
+const raw = 'https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings/main/'
 const count = n => n == null ? '—' : Math.round(n).toLocaleString('en-US')
 const pct = n => n == null ? '—' : n.toFixed(2) + '%'
 const signed = (n, format = pct) => (n > 0 ? '+' : '') + format(n)
@@ -174,5 +174,5 @@ start().catch(error=>{
   console.error(error)
   $('report').hidden = true
   $('status').hidden = false
-  $('status').innerHTML = 'Could not verify the data. <a href="https://github.com/michaelmhzou/windsor-truck-crossings-2026#readme">Read the report on GitHub</a>.'
+  $('status').innerHTML = 'Could not verify the data. <a href="https://github.com/michaelmhzou/windsor-truck-crossings#readme">Read the report on GitHub</a>.'
 })

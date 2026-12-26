@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent
 URL = "https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip"
 DATA = "24100052.csv"
 API = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
-HEADERS = {"User-Agent": "WindsorTruckCrossings/1.0 (+https://github.com/michaelmhzou/windsor-truck-crossings-2026)"}
+HEADERS = {"User-Agent": "WindsorTruckCrossings/1.0 (+https://github.com/michaelmhzou/windsor-truck-crossings)"}
 SNAPSHOT = ROOT / "windsor_source.csv"
 
 

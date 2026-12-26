@@ -1,6 +1,6 @@
 # Windsor freight report
 
-[Download Windsor.pbix](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/powerbi/Windsor.pbix) · [Inspect the DAX and Power Query code](Windsor.SemanticModel/model.bim) · [Read the methodology](../README.md#data-and-method)
+[Download Windsor.pbix](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings/main/powerbi/Windsor.pbix) · [Inspect the DAX and Power Query code](Windsor.SemanticModel/model.bim) · [Read the methodology](../README.md#data-and-method)
 
 ![October 2026 Power BI report for Windsor truck entries](preview.png)
 

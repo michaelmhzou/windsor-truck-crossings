@@ -1,6 +1,6 @@
 # Windsor Truck Border Crossings
 
-**[Open the interactive dashboard](https://michaelmhzou.github.io/windsor-truck-crossings-2026/)** · [Download Power BI](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/powerbi/Windsor.pbix) · [Explore the DAX model](powerbi/) · [View the SQL](analysis.sql)
+**[Open the interactive dashboard](https://michaelmhzou.github.io/windsor-truck-crossings/)** · [Download Power BI](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings/main/powerbi/Windsor.pbix) · [Explore the DAX model](powerbi/) · [View the SQL](analysis.sql)
 
 **Can freight planners use Ontario's truck traffic trend to plan for Windsor?** This monthly analysis compares Canada-bound truck entries at Windsor with the rest of Ontario, adjusts for month length and tracks the share crossing the Gordie Howe International Bridge.
 
@@ -59,11 +59,11 @@ Use Windsor's daily average to set a local baseline for staffing. Compare it wit
 
 The bridge's share shows how traffic is distributed across Windsor. These counts cannot tell us which drivers switched routes or how much traffic the opening caused.
 
-[![Power BI report for October 2026 showing Windsor traffic, bridge share, annual trends and four Ontario locations](powerbi/preview.png)](https://michaelmhzou.github.io/windsor-truck-crossings-2026/)
+[![Power BI report for October 2026 showing Windsor traffic, bridge share, annual trends and four Ontario locations](powerbi/preview.png)](https://michaelmhzou.github.io/windsor-truck-crossings/)
 
 *Power BI preview and download, October 2026 (preliminary). Choose **Home → Refresh** in Power BI Desktop to load the latest published results.*
 
-**Try the [web dashboard](https://michaelmhzou.github.io/windsor-truck-crossings-2026/).** Select **Sarnia** as the comparison and switch from **YoY change** to **Entries**. Compare the growth rates with the actual number of crossings, then export the four ranked locations for the selected month. No sign-in is required.
+**Try the [web dashboard](https://michaelmhzou.github.io/windsor-truck-crossings/).** Select **Sarnia** as the comparison and switch from **YoY change** to **Entries**. Compare the growth rates with the actual number of crossings, then export the four ranked locations for the selected month. No sign-in is required.
 
 ## How the analysis works
 
@@ -84,7 +84,7 @@ flowchart TD
     style F fill:#dcf4ee,stroke:#007f78,color:#123e3b
 ```
 
-[Data quality checks and recovery steps](DATA_QUALITY.md) · [Latest workflow runs](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml)
+[Data quality checks and recovery steps](DATA_QUALITY.md) · [Latest workflow runs](https://github.com/michaelmhzou/windsor-truck-crossings/actions/workflows/refresh.yml)
 
 | Stage | What happens | Files |
 |---|---|---|
@@ -140,7 +140,7 @@ For new observations, run `python refresh.py`. To use a full `24100052.csv` alre
 <details>
 <summary>Cloud refresh and manual runs</summary>
 
-[GitHub Actions](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml) checks for new data on the **26th of each month at 9:30 a.m. Windsor time** (America/Toronto) and when analysis code changes on `main`. It uses [Statistics Canada's Web Data Service](https://www.statcan.gc.ca/en/developers/wds) and falls back to the [full table](https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip). Failed checks leave the published results intact.
+[GitHub Actions](https://github.com/michaelmhzou/windsor-truck-crossings/actions/workflows/refresh.yml) checks for new data on the **26th of each month at 9:30 a.m. Windsor time** (America/Toronto) and when analysis code changes on `main`. It uses [Statistics Canada's Web Data Service](https://www.statcan.gc.ca/en/developers/wds) and falls back to the [full table](https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip). Failed checks leave the published results intact.
 
 To start a manual run, select **Run workflow** on **main**. Choose **Rebuild using the saved extract** to keep the published reporting period and skip the download.
 
@@ -153,6 +153,6 @@ With Node.js 22 or newer, run `node --test tests/dashboard.test.mjs` to check bo
 
 The dashboard checks both CSVs on `main` when it opens. If the files are unavailable or inconsistent, a banner identifies the dated backup. Trend windows of 6, 12 or 24 months end at the selected month and shorten when less history is available. The small charts show up to 12 months.
 
-GitHub Pages serves the contents of `docs/` from the root of the [gh-pages branch](https://github.com/michaelmhzou/windsor-truck-crossings-2026/tree/gh-pages). Republish that directory after web code changes. Monthly data updates require no deployment.
+GitHub Pages serves the contents of `docs/` from the root of the [gh-pages branch](https://github.com/michaelmhzou/windsor-truck-crossings/tree/gh-pages). Republish that directory after web code changes. Monthly data updates require no deployment.
 
 </details>

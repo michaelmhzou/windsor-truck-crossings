@@ -72,7 +72,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Web.Contents(\"https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/monthly.csv\"),",
+                "    Source = Web.Contents(\"https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings/main/monthly.csv\"),",
                 "    Headers = Table.PromoteHeaders(Csv.Document(Source, [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
                 "    Selected = Table.SelectColumns(Headers, {\"month\", \"windsor_total_entries\", \"other_port_entries\", \"gordie_howe_entries\", \"days_in_month\", \"prior_year_windsor_total\", \"preliminary\"}),",
                 "    Named = Table.RenameColumns(Selected, {{\"month\",\"Month\"}}),",
@@ -264,7 +264,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Web.Contents(\"https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/benchmark.csv\"),",
+                "    Source = Web.Contents(\"https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings/main/benchmark.csv\"),",
                 "    Headers = Table.PromoteHeaders(Csv.Document(Source, [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
                 "    Selected = Table.SelectColumns(Headers, {\"month\", \"location\", \"entries\", \"prior_year_entries\", \"rank_among_four\", \"province_preliminary\"}),",
                 "    Named = Table.RenameColumns(Selected, {{\"month\",\"Month\"}} & {{\"location\",\"Location\"}}),",
