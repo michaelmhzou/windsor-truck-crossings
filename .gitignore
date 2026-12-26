@@ -3,3 +3,7 @@
 24100052-eng.zip
 __pycache__/
 .venv/
+
+# Local Power BI caches, editor state and recovery files
+**/.pbi/
+**/*.pbix.tmp

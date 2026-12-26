@@ -1,0 +1,387 @@
+{
+  "name": "Windsor",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": false
+    },
+    "tables": [
+      {
+        "name": "Windsor",
+        "columns": [
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "MMM yyyy"
+          },
+          {
+            "name": "windsor_total_entries",
+            "dataType": "int64",
+            "sourceColumn": "windsor_total_entries",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "other_port_entries",
+            "dataType": "int64",
+            "sourceColumn": "other_port_entries",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "gordie_howe_entries",
+            "dataType": "int64",
+            "sourceColumn": "gordie_howe_entries",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "days_in_month",
+            "dataType": "int64",
+            "sourceColumn": "days_in_month",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "prior_year_windsor_total",
+            "dataType": "int64",
+            "sourceColumn": "prior_year_windsor_total",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "preliminary",
+            "dataType": "boolean",
+            "sourceColumn": "preliminary",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Windsor",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Web.Contents(\"https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/monthly.csv\"),",
+                "    Headers = Table.PromoteHeaders(Csv.Document(Source, [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Selected = Table.SelectColumns(Headers, {\"month\", \"windsor_total_entries\", \"other_port_entries\", \"gordie_howe_entries\", \"days_in_month\", \"prior_year_windsor_total\", \"preliminary\"}),",
+                "    Named = Table.RenameColumns(Selected, {{\"month\",\"Month\"}}),",
+                "    Dates = Table.TransformColumns(Named, {{\"Month\", each Date.FromText(_ & \"-01\", [Format=\"yyyy-MM-dd\", Culture=\"en-US\"]), type date}}),",
+                "    Values = Table.TransformColumnTypes(Dates, {",
+                "        {\"windsor_total_entries\", Int64.Type},",
+                "        {\"other_port_entries\", Int64.Type},",
+                "        {\"gordie_howe_entries\", Int64.Type},",
+                "        {\"days_in_month\", Int64.Type},",
+                "        {\"prior_year_windsor_total\", Int64.Type},",
+                "        {\"preliminary\", type logical}",
+                "    }, \"en-US\")",
+                "in",
+                "    Values"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Report month",
+            "expression": [
+              "MAX(Windsor[Month])"
+            ],
+            "isHidden": true,
+            "formatString": "MMM yyyy"
+          },
+          {
+            "name": "Windsor entries",
+            "expression": [
+              "VAR Cutoff = [Report month]",
+              "RETURN CALCULATE(MAX(Windsor[windsor_total_entries]), Windsor[Month] = Cutoff)"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Prior Windsor",
+            "expression": [
+              "VAR Cutoff = [Report month]",
+              "RETURN CALCULATE(MAX(Windsor[prior_year_windsor_total]), Windsor[Month] = Cutoff)"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Bridge entries",
+            "expression": [
+              "VAR Cutoff = [Report month]",
+              "RETURN CALCULATE(MAX(Windsor[gordie_howe_entries]), Windsor[Month] = Cutoff)"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Calendar days",
+            "expression": [
+              "VAR Cutoff = [Report month]",
+              "RETURN CALCULATE(MAX(Windsor[days_in_month]), Windsor[Month] = Cutoff)"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Entries per day",
+            "expression": [
+              "DIVIDE([Windsor entries], [Calendar days])"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Windsor YoY",
+            "expression": [
+              "DIVIDE([Windsor entries] - [Prior Windsor], [Prior Windsor])"
+            ],
+            "isHidden": false,
+            "formatString": "+0.00%;-0.00%;0.00%"
+          },
+          {
+            "name": "Bridge share",
+            "expression": [
+              "DIVIDE([Bridge entries], [Windsor entries])"
+            ],
+            "isHidden": false,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Bridge KPI",
+            "expression": [
+              "IF(ISBLANK([Bridge share]), \"Pre-opening\", FORMAT([Bridge share], \"0.00%\"))"
+            ],
+            "isHidden": false
+          },
+          {
+            "name": "Period label",
+            "expression": [
+              "VAR Cutoff = [Report month]",
+              "VAR Flag = CALCULATE(SELECTEDVALUE(Windsor[preliminary]), Windsor[Month] = Cutoff)",
+              "VAR Province = CALCULATE(SELECTEDVALUE(Ports[province_preliminary]), REMOVEFILTERS(Ports), Ports[Month] = Cutoff)",
+              "RETURN IF(ISBLANK(Cutoff), \"Select Refresh to load data\", FORMAT(Cutoff, \"MMMM yyyy\") & IF(Flag || Province, \"   /   Preliminary\", \"\") & IF(Cutoff = DATE(2026,7,1), \"   /   Bridge open 5 days\", \"\"))"
+            ],
+            "isHidden": false
+          },
+          {
+            "name": "Ontario share",
+            "expression": [
+              "DIVIDE([Windsor entries], [Ontario total])"
+            ],
+            "isHidden": false,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Other Windsor ports",
+            "expression": [
+              "VAR PeriodStart = SELECTEDVALUE(Ports[Month])",
+              "VAR Cutoff = [Report month]",
+              "RETURN IF(PeriodStart <= Cutoff && PeriodStart > EDATE(Cutoff, -12),",
+              "    CALCULATE(MAX(Windsor[other_port_entries]), REMOVEFILTERS(Windsor), Windsor[Month] = PeriodStart))"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Gordie Howe",
+            "expression": [
+              "VAR PeriodStart = SELECTEDVALUE(Ports[Month])",
+              "VAR Cutoff = [Report month]",
+              "RETURN IF(PeriodStart <= Cutoff && PeriodStart > EDATE(Cutoff, -12),",
+              "    CALCULATE(MAX(Windsor[gordie_howe_entries]), REMOVEFILTERS(Windsor), Windsor[Month] = PeriodStart))"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Ports",
+        "columns": [
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "MMM yyyy"
+          },
+          {
+            "name": "Location",
+            "dataType": "string",
+            "sourceColumn": "Location",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "count_entries",
+            "dataType": "int64",
+            "sourceColumn": "entries",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "prior_year_entries",
+            "dataType": "int64",
+            "sourceColumn": "prior_year_entries",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "rank_among_four",
+            "dataType": "int64",
+            "sourceColumn": "rank_among_four",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "province_preliminary",
+            "dataType": "boolean",
+            "sourceColumn": "province_preliminary",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Ports",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Web.Contents(\"https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/benchmark.csv\"),",
+                "    Headers = Table.PromoteHeaders(Csv.Document(Source, [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Selected = Table.SelectColumns(Headers, {\"month\", \"location\", \"entries\", \"prior_year_entries\", \"rank_among_four\", \"province_preliminary\"}),",
+                "    Named = Table.RenameColumns(Selected, {{\"month\",\"Month\"}} & {{\"location\",\"Location\"}}),",
+                "    Dates = Table.TransformColumns(Named, {{\"Month\", each Date.FromText(_ & \"-01\", [Format=\"yyyy-MM-dd\", Culture=\"en-US\"]), type date}}),",
+                "    Values = Table.TransformColumnTypes(Dates, {",
+                "        {\"Location\", type text},",
+                "        {\"entries\", Int64.Type},",
+                "        {\"prior_year_entries\", Int64.Type},",
+                "        {\"rank_among_four\", Int64.Type},",
+                "        {\"province_preliminary\", type logical}",
+                "    }, \"en-US\")",
+                "in",
+                "    Values"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Ontario total",
+            "expression": [
+              "VAR Cutoff = [Report month]",
+              "RETURN CALCULATE(MAX(Ports[count_entries]), REMOVEFILTERS(Ports), Ports[Month] = Cutoff, Ports[Location] = \"Ontario\")"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Entries",
+            "expression": [
+              "VAR Cutoff = [Report month]",
+              "RETURN IF(HASONEVALUE(Ports[Location]), CALCULATE(MAX(Ports[count_entries]), Ports[Month] = Cutoff, Ports[rank_among_four] > 0))"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Last year",
+            "expression": [
+              "VAR Cutoff = [Report month]",
+              "RETURN CALCULATE(MAX(Ports[prior_year_entries]), Ports[Month] = Cutoff)"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Annual change",
+            "expression": [
+              "IF(NOT ISBLANK([Entries]) && NOT ISBLANK([Last year]), [Entries] - [Last year])"
+            ],
+            "isHidden": false,
+            "formatString": "+#,0;-#,0;0"
+          },
+          {
+            "name": "YoY",
+            "expression": [
+              "DIVIDE([Annual change], [Last year])"
+            ],
+            "isHidden": false,
+            "formatString": "+0.00%;-0.00%;0.00%"
+          },
+          {
+            "name": "Of Ontario",
+            "expression": [
+              "DIVIDE([Entries], [Ontario total])"
+            ],
+            "isHidden": false,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Rank",
+            "expression": [
+              "IF(HASONEVALUE(Ports[Location]), CALCULATE(MAX(Ports[rank_among_four]), TREATAS({[Report month]}, Ports[Month])))"
+            ],
+            "isHidden": false,
+            "formatString": "0"
+          },
+          {
+            "name": "Previous entries",
+            "expression": [
+              "IF(NOT ISBLANK([Entries]), [Last year])"
+            ],
+            "isHidden": false,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Windsor growth",
+            "expression": [
+              "VAR PeriodStart = SELECTEDVALUE(Ports[Month])",
+              "VAR Cutoff = [Report month]",
+              "VAR N = CALCULATE(MAX(Ports[count_entries]), Ports[Location] = \"Windsor\")",
+              "VAR PriorN = CALCULATE(MAX(Ports[prior_year_entries]), Ports[Location] = \"Windsor\")",
+              "RETURN IF(PeriodStart <= Cutoff && PeriodStart > EDATE(Cutoff, -12) && NOT ISBLANK(PriorN), DIVIDE(N - PriorN, PriorN))"
+            ],
+            "isHidden": false,
+            "formatString": "0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Rest of Ontario",
+            "expression": [
+              "VAR PeriodStart = SELECTEDVALUE(Ports[Month])",
+              "VAR Cutoff = [Report month]",
+              "VAR N = CALCULATE(MAX(Ports[count_entries]), Ports[Location] = \"Ontario excluding Windsor\")",
+              "VAR PriorN = CALCULATE(MAX(Ports[prior_year_entries]), Ports[Location] = \"Ontario excluding Windsor\")",
+              "RETURN IF(PeriodStart <= Cutoff && PeriodStart > EDATE(Cutoff, -12) && NOT ISBLANK(PriorN), DIVIDE(N - PriorN, PriorN))"
+            ],
+            "isHidden": false,
+            "formatString": "0.0%;-0.0%;0.0%"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

@@ -4,6 +4,12 @@ Is Windsor's truck traffic growing faster than traffic elsewhere in Ontario? How
 
 For freight planners, monthly totals measure workload. Average entries per calendar day make months of different lengths comparable. Comparing Windsor with the rest of the province helps distinguish local changes from broader trends.
 
+**[Download the Power BI report](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/powerbi/Windsor.pbix)** · [Explore the model and DAX](powerbi/) · [View the dashboard at full size](powerbi/preview.png)
+
+[![Power BI report showing Windsor volume, bridge share, year-over-year trends and four Ontario locations in October 2026](powerbi/preview.png)](powerbi/preview.png)
+
+The preview and download include the October 2026 snapshot. Choose **Home → Refresh** in Power BI Desktop to load the latest GitHub results. The analysis below updates with the monthly pipeline.
+
 <!-- snapshot -->
 ## October 2026 (preliminary)
 
