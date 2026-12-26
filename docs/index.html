@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore monthly Canada-bound truck entries at Windsor, Ontario. Compare traffic with other ports and track the Gordie Howe International Bridge.">
+<meta name="theme-color" content="#102f43">
+<title>Windsor Truck Crossings | Michael Zou</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+<div class="brand"><img src="mark.svg" width="44" height="36" alt="">Windsor Freight</div>
+<nav aria-label="Project">
+<button id="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v2"/></svg>Methodology</button>
+<a href="https://github.com/michaelmhzou/windsor-truck-crossings-2026"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
+<a class="download" href="https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/powerbi/Windsor.pbix"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Power BI</a>
+</nav></div></header>
+<main class="wrap">
+<div id="status" role="status">Loading monthly truck entries…</div>
+<noscript>Enable JavaScript or <a href="https://github.com/michaelmhzou/windsor-truck-crossings-2026#readme">read the latest report</a>.</noscript>
+<div id="report" hidden>
+<section class="heading">
+<div><h1>Windsor truck crossings</h1><p>Truck entries into Canada <span class="sep">/</span> Monthly report <span id="flag" hidden>Preliminary</span></p></div>
+<div class="picker">
+<button id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+<label class="choose"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><select id="period" aria-label="Reporting month"></select></label>
+<button id="next" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+</div>
+</section>
+<section class="kpis" id="kpis" aria-label="Windsor indicators" aria-live="polite"></section>
+<div class="charts">
+<section class="panel trend">
+<div class="row"><h2>Traffic trends</h2><div class="switch" role="group" aria-label="Trend metric">
+<button id="growth" aria-pressed="true">YoY change</button><button id="volume" aria-pressed="false">Entries</button>
+</div></div>
+<div class="key"><span><i></i>Windsor</span><span><i></i><select id="peer" aria-label="Compare Windsor with">
+<option value="Ontario excluding Windsor">Rest of Ontario</option><option>Sarnia</option><option>Fort Erie</option><option>Queenston Bridge</option><option>Ontario</option>
+</select></span></div>
+<div id="plot"><svg id="graph" role="img"></svg><div id="tip" hidden></div></div>
+<div class="chartFoot"><small id="dates"></small><div class="switch" role="group" aria-label="Trend window"><button data-n="6" aria-pressed="false">6M</button><button data-n="12" aria-pressed="true">12M</button><button data-n="24" aria-pressed="false">24M</button></div></div>
+</section>
+<section class="panel bridge">
+<h2>Gordie Howe Bridge</h2>
+<p>Share of Windsor entries</p>
+<strong id="share"></strong>
+<div id="bridgeChange"></div>
+<img src="bridge.svg" alt="" width="440" height="148">
+<div class="split" id="split"></div>
+</section>
+</div>
+<aside id="insight"></aside>
+<section class="panel ranks">
+<div class="row"><h2>Ontario crossings</h2><a id="csv" download><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Export CSV</a></div>
+<p id="rankNote"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Selected Ontario locations">
+<table><thead><tr><th>Rank</th><th>Location</th><th>Entries</th><th>Last year</th><th>Change</th><th>YoY</th><th>Ontario share</th></tr></thead>
+<tbody id="rows"></tbody></table>
+</div>
+</section>
+</div>
+</main>
+<footer class="wrap"><div>Adapted from <a href="https://doi.org/10.25318/2410005201-eng">Statistics Canada · Table 24-10-0052-01</a></div><div>Analysis by <a href="https://github.com/michaelmhzou">Michael Zou</a></div></footer>
+<dialog id="method" aria-labelledby="methodTitle">
+<form method="dialog" class="row"><h2 id="methodTitle">Methodology</h2><button aria-label="Close methodology">×</button></form>
+<h3>What counts as a crossing?</h3>
+<p>Statistics Canada counts truck entries into Canada across all licence plates. A truck that enters twice contributes two entries. Windsor includes the Gordie Howe International Bridge and all other Windsor ports.</p>
+<h3>How are the comparisons calculated?</h3>
+<p>Year-over-year (YoY) growth compares the same calendar month one year earlier. The daily average divides the monthly total by calendar days. The ranking covers four selected locations. Shares use all Ontario entries. Rest of Ontario subtracts Windsor from the provincial total.</p>
+<h3>When did the bridge open?</h3>
+<p>The bridge opened July 27, 2026. July covers five days of bridge operations. The first comparison between two full months is September versus August. Counts alone cannot establish whether trucks changed routes.</p>
+<h3>How current are the figures?</h3>
+<p>GitHub Actions checks Statistics Canada monthly. The dashboard reads the latest 24 months published by the DuckDB pipeline when the page loads. Preliminary counts may change. The Power BI download contains an October 2026 snapshot. Choose Home → Refresh in Desktop for newer data.</p>
+<a href="https://github.com/michaelmhzou/windsor-truck-crossings-2026#data-and-method">Source vectors, SQL and validation checks</a>
+</dialog>
+</body></html>

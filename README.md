@@ -1,14 +1,16 @@
 # Windsor Truck Border Crossings
 
+**[Open the interactive dashboard](https://michaelmhzou.github.io/windsor-truck-crossings-2026/)** · [Download Power BI](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/powerbi/Windsor.pbix) · [Explore the model and DAX](powerbi/)
+
 Is Windsor's truck traffic growing faster than traffic elsewhere in Ontario? How much of Windsor's volume uses the Gordie Howe International Bridge?
 
 For freight planners, monthly totals measure workload. Average entries per calendar day make months of different lengths comparable. Comparing Windsor with the rest of the province helps distinguish local changes from broader trends.
 
-**[Download the Power BI report](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/powerbi/Windsor.pbix)** · [Explore the model and DAX](powerbi/) · [View the dashboard at full size](powerbi/preview.png)
+In the [web dashboard](https://michaelmhzou.github.io/windsor-truck-crossings-2026/), compare Windsor with Sarnia. Switch between **YoY change** and **Entries** to see how the growth rates translate into truck volumes. Select a month to export its four ranked locations as CSV. No sign-in or installation is required.
 
 [![Power BI report showing Windsor volume, bridge share, year-over-year trends and four Ontario locations in October 2026](powerbi/preview.png)](powerbi/preview.png)
 
-The preview and download include the October 2026 snapshot. Choose **Home → Refresh** in Power BI Desktop to load the latest GitHub results. The analysis below updates with the monthly pipeline.
+The Power BI preview and download include the October 2026 snapshot. Choose **Home → Refresh** in Power BI Desktop to load the latest GitHub results. The web dashboard checks the published results each time it opens.
 
 <!-- snapshot -->
 ## October 2026 (preliminary)
@@ -91,6 +93,14 @@ GitHub Actions checks for new data on the **26th of each month at 9:30 a.m. Wind
 To refresh manually, open [Refresh Windsor crossings](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml), select **Run workflow** on **main** and confirm. The runner requests the latest 36 months from [Statistics Canada's Web Data Service](https://www.statcan.gc.ca/en/developers/wds), with the [full table](https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip) as a backup. DuckDB uses the extra year for prior-year comparisons. GitHub saves the extract, both results tables, charts and summary when they change. A failed run leaves the published results intact.
 
 To rerun the analysis without contacting Statistics Canada, check **Rebuild using the saved extract** when starting the workflow. This uses [the archived Ontario and Windsor observations](windsor_source.csv) and keeps the same reporting period.
+
+## Web dashboard
+
+The [browser app](docs/) uses HTML, CSS, JavaScript and SVG. It reads the two CSVs on the main branch and verifies their month coverage, Windsor totals and provincial breakdown before displaying them. If the published pair is unavailable or inconsistent, a banner identifies the dated backup bundled with the app. No API keys or local database are required.
+
+The 6, 12 and 24 month windows end at the selected month and shorten at the start of the dataset. The small charts above them show up to 12 months. Changes in shares are measured in percentage points (pp).
+
+Run `node --test tests/dashboard.test.mjs` with Node.js 22 or newer to check the current results and the backup. Run `python -m http.server 8000 --directory docs` to preview the app locally. GitHub Pages serves the contents of `docs/` from the root of the [gh-pages branch](https://github.com/michaelmhzou/windsor-truck-crossings-2026/tree/gh-pages). Publish that directory again after web code changes. Monthly data updates require no website deployment.
 
 ## Reproduce
 

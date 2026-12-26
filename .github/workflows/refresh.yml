@@ -17,6 +17,8 @@ on:
       - benchmark.py
       - refresh.py
       - requirements.txt
+      - docs/data.mjs
+      - tests/dashboard.test.mjs
       - .github/workflows/refresh.yml
 
 permissions:
@@ -37,6 +39,8 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
       - run: python refresh.py ${{ inputs.snapshot && '--snapshot' || '' }}
+      - name: Check dashboard data before publication
+        run: node --test tests/dashboard.test.mjs
       - name: Save updated results
         run: |
           git config user.name 'github-actions[bot]'
