@@ -20,6 +20,24 @@ This was the highest daily average in the past 24 months. The three-month averag
 Gordie Howe handled **35.24%** of Windsor entries (+2.90 percentage points from September).
 
 ![Monthly truck entries at Windsor by crossing, with prior-year totals](chart.png)
+
+## Windsor and the rest of Ontario in October 2026
+
+Compared with October 2025, truck entries changed by **+29.65% in Windsor** and **-15.85% elsewhere in Ontario**. Windsor accounted for **44.02%** of Ontario entries (+10.23 percentage points year over year).
+
+![Year-over-year change in monthly truck entries in Windsor and the rest of Ontario](benchmark.png)
+
+| Rank | Location | Entries | Entry change vs. last year | YoY growth | Share of Ontario |
+|---:|---|---:|---:|---:|---:|
+| 1 | Windsor | 131,870 | +30,161 | +29.65% | 44.02% |
+| 2 | Sarnia | 64,492 | -28,214 | -30.43% | 21.53% |
+| 3 | Fort Erie | 42,783 | -2,805 | -6.15% | 14.28% |
+| 4 | Queenston Bridge | 39,754 | +2,573 | +6.92% | 13.27% |
+| — | Ontario excluding Windsor | 167,674 | -31,572 | -15.85% | 55.98% |
+| — | Ontario | 299,544 | -1,411 | -0.47% | 100.00% |
+
+Ranks cover the four selected locations. The last two rows are benchmarks and overlap with the locations above.
+The table includes preliminary counts. See the CSV for individual flags.
 <!-- /snapshot -->
 
 [Windsor results](monthly.csv) · [Ontario comparisons](benchmark.csv) · [Windsor SQL](analysis.sql) · [Benchmark SQL](benchmark.sql) · [Statistics Canada table](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2410005201)
