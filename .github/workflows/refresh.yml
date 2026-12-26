@@ -1,5 +1,8 @@
 name: Refresh Windsor crossings
 on:
+  schedule:
+    - cron: '30 9 26 * *'
+      timezone: 'America/Toronto'
   workflow_dispatch:
     inputs:
       snapshot:
