@@ -4,6 +4,8 @@
 
 **Can freight planners use Ontario's truck traffic trend to plan for Windsor?** This monthly analysis compares Canada-bound truck entries at Windsor with the rest of Ontario, adjusts for month length and tracks the share crossing the Gordie Howe International Bridge.
 
+**[Read the October 2026 executive briefing (PDF, 2 pages)](Windsor-Freight-Briefing-2026-10.pdf)** for a snapshot of daily demand, Ontario comparisons and staffing considerations. The briefing uses preliminary figures and stays fixed as the dashboard updates.
+
 <!-- snapshot -->
 ## October 2026 (preliminary)
 
