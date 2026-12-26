@@ -1,23 +1,21 @@
 # Windsor Truck Border Crossings
 
-**[Open the interactive dashboard](https://michaelmhzou.github.io/windsor-truck-crossings-2026/)** · [Download Power BI](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/powerbi/Windsor.pbix) · [Explore the model and DAX](powerbi/)
+**[Open the interactive dashboard](https://michaelmhzou.github.io/windsor-truck-crossings-2026/)** · [Download Power BI](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings-2026/main/powerbi/Windsor.pbix) · [Explore the DAX model](powerbi/) · [View the SQL](analysis.sql)
 
-Is Windsor's truck traffic growing faster than traffic elsewhere in Ontario? How much of Windsor's volume uses the Gordie Howe International Bridge?
-
-For freight planners, monthly totals measure workload. Average entries per calendar day make months of different lengths comparable. Comparing Windsor with the rest of the province helps distinguish local changes from broader trends.
-
-In the [web dashboard](https://michaelmhzou.github.io/windsor-truck-crossings-2026/), compare Windsor with Sarnia. Switch between **YoY change** and **Entries** to see how the growth rates translate into truck volumes. Select a month to export its four ranked locations as CSV. No sign-in or installation is required.
-
-[![Power BI report showing Windsor volume, bridge share, year-over-year trends and four Ontario locations in October 2026](powerbi/preview.png)](powerbi/preview.png)
-
-The Power BI preview and download include the October 2026 snapshot. Choose **Home → Refresh** in Power BI Desktop to load the latest GitHub results. The web dashboard checks the published results each time it opens.
+**Can freight planners use Ontario's truck traffic trend to plan for Windsor?** This monthly analysis compares Canada-bound truck entries at Windsor with the rest of Ontario, adjusts for month length and tracks the share crossing the Gordie Howe International Bridge.
 
 <!-- snapshot -->
 ## October 2026 (preliminary)
 
-Windsor recorded **131,870 truck entries** (+4.39% from September, +29.65% year over year). Average traffic per calendar day **rose 1.02%**, from 4,211 to 4,254.
+Compared with October 2025, Windsor recorded **30,161 more entries (+29.65%)**. The rest of Ontario had **31,572 fewer entries (-15.85%)**, leaving the province with **1,411 fewer entries (-0.47%)** overall.
 
-This was the highest daily average in the past 24 months. The three-month average was **4,143 entries per day**.
+- **Workload.** Windsor handled **131,870 truck entries** (+4.39% from September). With 31 days in October and 30 in September, the daily average changed by **+1.02%**, from 4,211 to 4,254.
+- **Bridge use.** The Gordie Howe International Bridge accounted for **35.24%** of Windsor entries (+2.90 percentage points from September). That represents 46,474 truck entries.
+
+<details>
+<summary>Windsor crossing volumes and 12-month chart</summary>
+
+The daily average ranked **1 of 24** months by volume. The three-month average was **4,143 entries per day**.
 
 | Crossing | Sep 2026 | Oct 2026 | Monthly change | Change in entries vs. Oct 2025 |
 |---|---:|---:|---:|---:|
@@ -25,9 +23,12 @@ This was the highest daily average in the past 24 months. The three-month averag
 | Other Windsor ports | 85,476 | 85,396 | -0.09% | -16,313 |
 | **Windsor total** | 126,327 | 131,870 | +4.39% | +30,161 |
 
-Gordie Howe handled **35.24%** of Windsor entries (+2.90 percentage points from September).
-
 ![Monthly truck entries at Windsor by crossing, with prior-year totals](chart.png)
+
+</details>
+
+<details>
+<summary>Ontario rankings and year-over-year trends</summary>
 
 ## Windsor and the rest of Ontario in October 2026
 
@@ -46,64 +47,91 @@ Compared with October 2025, truck entries changed by **+29.65% in Windsor** and 
 
 Ranks cover the four selected locations. The last two rows are benchmarks and overlap with the locations above.
 The table includes preliminary counts. See the CSV for individual flags.
+
+</details>
 <!-- /snapshot -->
 
-[Windsor results](monthly.csv) · [Ontario comparisons](benchmark.csv) · [Windsor SQL](analysis.sql) · [Benchmark SQL](benchmark.sql) · [Statistics Canada table](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2410005201)
+## What this means for freight planners
 
-## How to use the numbers
+Use Windsor's daily average to set a local baseline for staffing. Compare it with the rest of Ontario to see whether a change extends beyond Windsor. Before changing shifts, check hourly arrivals and wait times at each crossing. A monthly average can hide a morning queue.
 
-| Planning question | Measure | How to interpret it |
+The bridge's share shows how traffic is distributed across Windsor. These counts cannot tell us which drivers switched routes or how much traffic the opening caused.
+
+[![Power BI report for October 2026 showing Windsor traffic, bridge share, annual trends and four Ontario locations](powerbi/preview.png)](https://michaelmhzou.github.io/windsor-truck-crossings-2026/)
+
+*Power BI preview and download, October 2026 (preliminary). Choose **Home → Refresh** in Power BI Desktop to load the latest published results.*
+
+**Try the [web dashboard](https://michaelmhzou.github.io/windsor-truck-crossings-2026/).** Select **Sarnia** as the comparison and switch from **YoY change** to **Entries**. Compare the growth rates with the actual number of crossings, then export the four ranked locations for the selected month. No sign-in is required.
+
+## How the analysis works
+
+| Stage | What happens | Files |
 |---|---|---|
-| Did daily demand change? | Monthly and daily growth | Compare the latest month with the previous one. Daily averages adjust for month length. Weekdays, holidays and seasonality can still affect the comparison. |
-| How busy was this month? | Daily rank and three-month trend | Rank 1 is the highest daily average in the 24-month window. The rolling daily rate divides three months of entries by all calendar days in those months. The rolling monthly figure averages the three monthly totals. |
-| Which crossings account for the annual change? | Change in entries by port group | Add the two differences from the same month a year ago to get Windsor's net change. The counts do not identify trucks that switched routes. |
-| Is the bridge gaining share? | Share change in percentage points | Compare unrounded shares for consecutive full months. July 2026 is partial, so the first full comparison is September versus August. |
-| Is Windsor following a province-wide trend? | Year-over-year growth and Ontario share | Compare Windsor with Ontario excluding Windsor. A higher share shows a change in the distribution of entries. It cannot tell us whether drivers changed routes. |
-
-For staffing decisions, check hourly volumes and wait times before changing shift coverage. Monthly averages can hide peak periods.
+| Collect | Python requests 36 months of Statistics Canada data. The extra year supports annual comparisons for all 24 reported months. | [Refresh script](refresh.py) · [Saved extract](windsor_source.csv) |
+| Analyse | DuckDB calculates daily and rolling averages, year-over-year changes, bridge shares and location rankings. | [Windsor SQL](analysis.sql) · [Ontario SQL](benchmark.sql) |
+| Check | Python reconciles crossing totals and provincial counts. JavaScript tests check the reporting months, rankings, shares and dashboard exports. | [Benchmark checks](benchmark.py) · [Dashboard tests](tests/dashboard.test.mjs) |
+| Publish | GitHub Actions updates the tables, charts and figures above. The browser dashboard and Power BI model read the same two tables. | [Windsor CSV](monthly.csv) · [Ontario CSV](benchmark.csv) · [Workflow](.github/workflows/refresh.yml) |
 
 ## Data and method
 
-- Statistics Canada table **24-10-0052-01** counts truck entry events into Canada. A truck that crosses twice contributes two entries.
-- The Windsor total combines Gordie Howe (`v1951226056`) and all other Windsor locations (`v1296947283`). The second series includes more than the Ambassador Bridge.
-- The bridge share divides bridge entries by the Windsor total. The bridge [opened July 27, 2026](https://www150.statcan.gc.ca/n1/daily-quotidien/260922/dq260922a-eng.htm), so July covers only five days of bridge traffic. Earlier shares are blank. A missing observation after opening prevents publication of an incomplete total.
-- The SQL joins each month to the same calendar month a year earlier. The chart shows the latest 12 months. The CSV flags a month as preliminary when either source observation has a `p` symbol. Statistics Canada may revise the counts.
-- The [SQL](analysis.sql) calculates previous-month values with `LAG` and three-month averages with calendar windows before filtering to 24 months. It ranks daily volumes within those 24 months. The two port groups must reconcile to the annual change before publication.
-- Blank comparisons indicate missing or inapplicable data, partial bridge months or a zero denominator. Before opening, the bridge contributes zero to Windsor's total and year-over-year change. Its share is undefined. These figures alone cannot establish the effect of the bridge opening.
+Adapted from Statistics Canada, [Vehicles entering Canada by land, by vehicle type and licence plate, Table 24-10-0052-01](https://doi.org/10.25318/2410005201-eng). Each observation counts **truck entries into Canada** across all licence plates. A truck that crosses twice contributes two entries. Statistics Canada may revise preliminary counts.
 
-### Ontario benchmarks
-
-The comparison uses the same vehicle type, direction and licence-plate coverage for every location. Statistics Canada identifies Sarnia and Fort Erie as locations and Queenston as a bridge. Windsor combines two series.
+<details>
+<summary>Geography, source series and the bridge opening</summary>
 
 | Geography | Statistics Canada vector |
 |---|---|
-| Ontario, including all ports | `v1296946473` |
+| Windsor, Gordie Howe International Bridge | `v1951226056` |
+| Windsor, all other ports combined | `v1296947283` |
+| Ontario, all ports | `v1296946473` |
 | Sarnia | `v1296947208` |
 | Fort Erie | `v1296946653` |
 | Niagara Falls – Queenston Bridge | `v1296946668` |
 
-[Benchmark SQL](benchmark.sql) uses `LAG` with `PARTITION BY location` to compare each location with its own history. `RANK` compares the four selected locations within each month. Ontario shares use the published provincial total, which includes additional ports. Subtracting Windsor from that total gives the comparison group outside Windsor. Share changes use unrounded values and are expressed in percentage points.
+Windsor combines the first two series. Other Windsor ports include more than the Ambassador Bridge. Subtracting Windsor from the published provincial total gives the rest of Ontario, including ports outside the four ranked locations.
 
-[The comparison CSV](benchmark.csv) has six rows per month for 24 months. Filter to rows with a rank to compare the four locations. Use the Ontario row alone for provincial totals. The `preliminary` flag applies to the current count and `province_preliminary` flags a preliminary share denominator.
+The bridge [opened July 27, 2026](https://www150.statcan.gc.ca/n1/daily-quotidien/260922/dq260922a-eng.htm). Before then it contributed zero entries, and its share was undefined. July includes five operating days. September versus August is the first comparison between two full months. A missing bridge count after opening prevents publication of an incomplete Windsor total.
 
-## Refresh in the cloud
+</details>
 
-GitHub Actions checks for new data on the **26th of each month at 9:30 a.m. Windsor time** (America/Toronto). It also runs when the analysis code changes on main.
+<details>
+<summary>Calculations, quality checks and CSV fields</summary>
 
-To refresh manually, open [Refresh Windsor crossings](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml), select **Run workflow** on **main** and confirm. The runner requests the latest 36 months from [Statistics Canada's Web Data Service](https://www.statcan.gc.ca/en/developers/wds), with the [full table](https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip) as a backup. DuckDB uses the extra year for prior-year comparisons. GitHub saves the extract, both results tables, charts and summary when they change. A failed run leaves the published results intact.
+- **Daily volume.** Divide entries by calendar days. The three-month daily rate divides total entries by total days across those months. The monthly average gives each month equal weight. Daily rates adjust for month length but still reflect holidays, weekday mix and seasonality.
+- **Change over time.** The Windsor query uses `LAG` for the previous month and joins the same month a year earlier. The two crossing groups' annual changes must sum to Windsor's net change. The benchmark query uses `LAG` by location and checks the calendar interval. Blanks flag unavailable comparisons, partial bridge months or zero denominators.
+- **Shares and ranks.** Bridge share uses Windsor as its denominator. Ontario share uses all provincial entries. Changes in share use unrounded values and are expressed in percentage points. `RANK` compares daily Windsor volumes over 24 months and separately ranks four locations by monthly entries.
+- **Using the CSVs.** Windsor has one row per month. The comparison file has six. Filter to rows with a rank for the four locations or use the Ontario row alone for provincial totals. Summing all six rows double counts entries.
+- **Revisions.** A source `p` flag marks preliminary data. The Windsor flag covers either crossing group. In the comparison file, `preliminary` refers to the location count and `province_preliminary` to the Ontario denominator.
 
-To rerun the analysis without contacting Statistics Canada, check **Rebuild using the saved extract** when starting the workflow. This uses [the archived Ontario and Windsor observations](windsor_source.csv) and keeps the same reporting period.
+</details>
 
-## Web dashboard
+## Reproduce the report
 
-The [browser app](docs/) uses HTML, CSS, JavaScript and SVG. It reads the two CSVs on the main branch and verifies their month coverage, Windsor totals and provincial breakdown before displaying them. If the published pair is unavailable or inconsistent, a banner identifies the dated backup bundled with the app. No API keys or local database are required.
+With Python 3.12, run these commands from the repository root to rebuild the tables, charts and monthly summary from the saved extract.
 
-The 6, 12 and 24 month windows end at the selected month and shorten at the start of the dataset. The small charts above them show up to 12 months. Changes in shares are measured in percentage points (pp).
+```sh
+python -m pip install -r requirements.txt
+python refresh.py --snapshot
+```
 
-Run `node --test tests/dashboard.test.mjs` with Node.js 22 or newer to check the current results and the backup. Run `python -m http.server 8000 --directory docs` to preview the app locally. GitHub Pages serves the contents of `docs/` from the root of the [gh-pages branch](https://github.com/michaelmhzou/windsor-truck-crossings-2026/tree/gh-pages). Publish that directory again after web code changes. Monthly data updates require no website deployment.
+For new observations, run `python refresh.py`. To use a full `24100052.csv` already in the repository root, run `python refresh.py --local`. To run either SQL query independently, load that CSV with `.pick` in the [DuckDB Web Shell](https://shell.duckdb.org/).
 
-## Reproduce
+<details>
+<summary>Cloud refresh and manual runs</summary>
 
-Use Python 3.12 and run `python -m pip install -r requirements.txt` followed by `python refresh.py`. To reproduce the published report from the compact extract, run `python refresh.py --snapshot`. To reuse a previously extracted `24100052.csv` in this folder, run `python refresh.py --local`. To inspect the SQL alone, load the main CSV with `.pick` in [DuckDB Web Shell](https://shell.duckdb.org/) and run either SQL file.
+[GitHub Actions](https://github.com/michaelmhzou/windsor-truck-crossings-2026/actions/workflows/refresh.yml) checks for new data on the **26th of each month at 9:30 a.m. Windsor time** (America/Toronto) and when analysis code changes on `main`. It uses [Statistics Canada's Web Data Service](https://www.statcan.gc.ca/en/developers/wds) and falls back to the [full table](https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip). Failed checks leave the published results intact.
 
-Source: Adapted from Statistics Canada, [Vehicles entering Canada by land, by vehicle type and licence plate](https://doi.org/10.25318/2410005201-eng). Calculations and chart by the project author.
+To start a manual run, select **Run workflow** on **main**. Choose **Rebuild using the saved extract** to keep the published reporting period and skip the download.
+
+</details>
+
+<details>
+<summary>Dashboard testing and deployment</summary>
+
+With Node.js 22 or newer, run `node --test tests/dashboard.test.mjs` to check both the current data and the bundled backup. Run `python -m http.server 8000 --directory docs` to preview the [web app](docs/) locally.
+
+The dashboard checks both CSVs on `main` when it opens. If the files are unavailable or inconsistent, a banner identifies the dated backup. Trend windows of 6, 12 or 24 months end at the selected month and shorten when less history is available. The small charts show up to 12 months.
+
+GitHub Pages serves the contents of `docs/` from the root of the [gh-pages branch](https://github.com/michaelmhzou/windsor-truck-crossings-2026/tree/gh-pages). Republish that directory after web code changes. Monthly data updates require no deployment.
+
+</details>

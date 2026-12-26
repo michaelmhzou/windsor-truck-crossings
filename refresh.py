@@ -109,32 +109,51 @@ def date(row):
     return datetime.strptime(row["month"], "%Y-%m")
 
 
-def summary(rows):
+def annual_change(record):
+    """Describe a change in entry counts without assuming the direction of growth."""
+    delta = int(record["yoy_change_entries"])
+    if not delta:
+        return "the same number of entries"
+    direction = "more" if delta > 0 else "fewer"
+    return f"{abs(delta):,} {direction} entries ({float(record['yoy_change_pct']):+.2f}%)"
+
+
+def summary(rows, group):
     current, previous = rows[-1], rows[-2]
     period = date(current)
     prior_month = date(previous)
-    status = " (preliminary)" if current["preliminary"] == "true" else ""
+    preliminary = any(r["preliminary"] == "true" for r in group.values())
+    status = " (preliminary)" if preliminary else ""
 
     def change(key):
         value = current[key]
         return f"{float(value):+.2f}%" if value else "—"
 
     rank = int(current["daily_rank_24m"])
-    daily = float(current["daily_mom_change_pct"])
-    daily_change = f"{'rose' if daily > 0 else 'fell'} {abs(daily):.2f}%" if daily else "held steady"
-    ranking = ("This was the highest daily average in the past 24 months." if rank == 1
-               else f"The daily average ranked {rank} out of the past 24 months.")
+    share = f"**{float(current['gordie_howe_share_pct']):.2f}%** of Windsor entries"
+    if current["gordie_howe_share_change_pp"]:
+        delta = float(current["gordie_howe_share_change_pp"])
+        share += f" ({delta:+.2f} percentage points from {prior_month:%B})"
     lines = [
         f"## {period:%B %Y}{status}",
         "",
-        f"Windsor recorded **{int(current['windsor_total_entries']):,} truck entries** "
-        f"({change('total_mom_change_pct')} from {prior_month:%B}, "
-        f"{change('total_yoy_change_pct')} year over year). "
-        f"Average traffic per calendar day **{daily_change}**, from "
-        f"{float(previous['avg_daily_entries']):,.0f} to {float(current['avg_daily_entries']):,.0f}.",
+        f"Compared with {period:%B} {period.year - 1}, Windsor recorded **{annual_change(group['Windsor'])}**. "
+        f"The rest of Ontario had **{annual_change(group[benchmark.REST])}**, "
+        f"leaving the province with **{annual_change(group[benchmark.PROVINCE])}** overall.",
         "",
-        f"{ranking} The three-month average was **{float(current['avg_daily_entries_3m']):,.0f} "
-        "entries per day**.",
+        f"- **Workload.** Windsor handled **{int(current['windsor_total_entries']):,} truck entries** "
+        f"({change('total_mom_change_pct')} from {prior_month:%B}). "
+        f"With {current['days_in_month']} days in {period:%B} and {previous['days_in_month']} "
+        f"in {prior_month:%B}, the daily average changed by **{change('daily_mom_change_pct')}**, "
+        f"from {float(previous['avg_daily_entries']):,.0f} to {float(current['avg_daily_entries']):,.0f}.",
+        f"- **Bridge use.** The Gordie Howe International Bridge accounted for {share}. "
+        f"That represents {int(current['gordie_howe_entries']):,} truck entries.",
+        "",
+        "<details>",
+        "<summary>Windsor crossing volumes and 12-month chart</summary>",
+        "",
+        f"The daily average ranked **{rank} of 24** months by volume. "
+        f"The three-month average was **{float(current['avg_daily_entries_3m']):,.0f} entries per day**.",
         "",
         f"| Crossing | {prior_month:%b %Y} | {period:%b %Y} | Monthly change | "
         f"Change in entries vs. {period:%b} {period.year - 1} |",
@@ -150,11 +169,8 @@ def summary(rows):
                      f"{change(prefix + '_mom_change_pct')} | "
                      f"{int(current[prefix + '_yoy_delta']):+,} |")
 
-    share = f"Gordie Howe handled **{float(current['gordie_howe_share_pct']):.2f}%** of Windsor entries"
-    if current["gordie_howe_share_change_pp"]:
-        delta = float(current["gordie_howe_share_change_pp"])
-        share += f" ({delta:+.2f} percentage points from {prior_month:%B})"
-    lines.extend(["", share + "."])
+    lines.extend(["", "![Monthly truck entries at Windsor by crossing, with prior-year totals](chart.png)",
+                  "", "</details>"])
     return "\n".join(lines)
 
 
@@ -219,9 +235,10 @@ def main():
         before, section = report.split("<!-- snapshot -->")
         _, after = section.split("<!-- /snapshot -->")
         headline = "\n\n".join([
-            summary(rows),
-            "![Monthly truck entries at Windsor by crossing, with prior-year totals](chart.png)",
+            summary(rows, groups[rows[-1]["month"]]),
+            "<details>\n<summary>Ontario rankings and year-over-year trends</summary>",
             benchmark.summary(groups),
+            "</details>",
         ])
         report = before + "<!-- snapshot -->\n" + headline + "\n<!-- /snapshot -->" + after
         chart(rows, folder / "chart.png")
