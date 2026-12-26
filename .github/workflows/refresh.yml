@@ -1,0 +1,38 @@
+name: Refresh Windsor crossings
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - analysis.sql
+      - refresh.py
+      - requirements.txt
+      - .github/workflows/refresh.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windsor-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: python refresh.py
+      - name: Save updated results
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add monthly.csv chart.png README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh Windsor truck entries from Statistics Canada"
+            git push
+          fi
