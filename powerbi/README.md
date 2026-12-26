@@ -17,6 +17,8 @@ Check Windsor's capacity assumptions separately from the province-wide forecast.
 3. Hover over the stacked columns for counts or the lines for annual growth. The cards and table use the latest selected month. Both charts show up to 12 months ending then. Clear all selections to return to the latest available month.
 4. Choose **Home → Refresh** to import the latest [Windsor](../monthly.csv) and [Ontario](../benchmark.csv) results from GitHub. If prompted, choose **Anonymous** for the public CSVs. The monthly GitHub job updates these sources. The saved PBIX and preview are dated examples and require a new save and export to change.
 
+The October PBIX still uses the previous repository address. Both CSVs returned identical data at the old and current addresses on December 26, 2026. If the download stops refreshing, open the [editable project](Windsor.pbip) from a copy of this repository, choose **Refresh**, then use **Save As** to create a new PBIX. The project uses the current addresses.
+
 ## How the model works
 
 The [Power BI project](Windsor.pbip) is the editable source. Download the repository and keep the report and semantic model folders adjacent to the project file. Open it and choose **Refresh** to populate the local model. No local CSV paths, credentials or data cache are included in the project source.
