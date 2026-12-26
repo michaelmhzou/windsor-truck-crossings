@@ -1,6 +1,7 @@
 """Refresh the published table, figure and summary with DuckDB."""
 import argparse
 import csv
+import json
 from datetime import datetime
 from io import StringIO
 from pathlib import Path
@@ -8,7 +9,6 @@ import shutil
 import subprocess
 import sysconfig
 import tempfile
-import time
 import urllib.request
 import zipfile
 
@@ -20,22 +20,37 @@ from matplotlib.ticker import FuncFormatter
 ROOT = Path(__file__).resolve().parent
 URL = "https://www150.statcan.gc.ca/n1/tbl/csv/24100052-eng.zip"
 DATA = "24100052.csv"
+API = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
+HEADERS = {"User-Agent": "WindsorTruckCrossings/1.0 (+https://github.com/michaelmhzou/windsor-truck-crossings-2026)"}
+SNAPSHOT = ROOT / "windsor_source.csv"
 
 
 def download(folder):
-    archive = folder / "source.zip"
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(URL, timeout=120) as src, archive.open("wb") as dest:
+    payload = [{"vectorId": v, "latestN": 36} for v in (1296947283, 1951226056)]
+    request = urllib.request.Request(API, data=json.dumps(payload).encode(),
+                                     headers={**HEADERS, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as src:
+            series = json.load(src)
+        with (folder / DATA).open("w", newline="", encoding="utf-8") as dest:
+            writer = csv.writer(dest, lineterminator="\n")
+            writer.writerow(["REF_DATE", "VECTOR", "VALUE", "SYMBOL"])
+            for result in series:
+                obj = result["object"]
+                for point in obj["vectorDataPoint"]:
+                    writer.writerow([point["refPer"][:7], f"v{obj['vectorId']}",
+                                     point["value"], "p" if point["symbolCode"] == 1 else ""])
+        print("Downloaded Windsor series from Statistics Canada.")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"Web Data Service unavailable ({exc}). Trying the full table.")
+        request = urllib.request.Request(URL, headers=HEADERS)
+        archive = folder / "source.zip"
+        with urllib.request.urlopen(request, timeout=120) as src, archive.open("wb") as dest:
+            shutil.copyfileobj(src, dest)
+        with zipfile.ZipFile(archive) as z:
+            with z.open(DATA) as src, (folder / DATA).open("wb") as dest:
                 shutil.copyfileobj(src, dest)
-            with zipfile.ZipFile(archive) as z:
-                with z.open(DATA) as src, (folder / DATA).open("wb") as dest:
-                    shutil.copyfileobj(src, dest)
-            return
-        except (OSError, zipfile.BadZipFile):
-            if attempt == 2:
-                raise
-            time.sleep(5 * (attempt + 1))
+        print("Downloaded full table from Statistics Canada.")
 
 
 def query(folder):
@@ -59,7 +74,20 @@ def query(folder):
         old = list(csv.DictReader(existing.read_text(encoding="utf-8").splitlines()))
         if old and rows[-1]["month"] < old[-1]["month"]:
             raise ValueError("The source is older than the published results.")
-    return rows, result.stdout
+    # Retain enough observations to reproduce every prior-year comparison.
+    source_sql = f"""
+        SELECT REF_DATE, VECTOR, "VALUE", SYMBOL
+        FROM read_csv('24100052.csv', all_varchar = true)
+        WHERE VECTOR IN ('v1951226056', 'v1296947283')
+          AND strptime(REF_DATE, '%Y-%m') >=
+              strptime('{date(rows[-1]):%Y-%m}', '%Y-%m') - INTERVAL '35 months'
+        ORDER BY REF_DATE, VECTOR
+    """
+    extract = subprocess.run(
+        [cli, "-no-agent", "-batch", "-bail", "-csv", "-nullvalue", "", "-c", source_sql],
+        cwd=folder, text=True, capture_output=True, check=True,
+    )
+    return rows, result.stdout, extract.stdout
 
 
 def date(row):
@@ -133,12 +161,15 @@ def chart(rows, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local", action="store_true", help="Use an existing 24100052.csv")
+    parser.add_argument("--snapshot", action="store_true", help="Rebuild from the saved Windsor extract")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        if not args.local:
+        if args.snapshot:
+            shutil.copyfile(SNAPSHOT, folder / DATA)
+        elif not args.local:
             download(folder)
-        rows, output = query(ROOT if args.local else folder)
+        rows, output, extract = query(ROOT if args.local else folder)
         report = (ROOT / "README.md").read_text(encoding="utf-8")
         before, section = report.split("<!-- snapshot -->")
         _, after = section.split("<!-- /snapshot -->")
@@ -146,6 +177,7 @@ def main():
         report = before + "<!-- snapshot -->\n" + headline + "\n<!-- /snapshot -->" + after
         chart(rows, folder / "chart.png")
         shutil.copyfile(folder / "chart.png", ROOT / "chart.png")
+        SNAPSHOT.write_text(extract, encoding="utf-8", newline="\n")
         (ROOT / "monthly.csv").write_text(output, encoding="utf-8", newline="\n")
         (ROOT / "README.md").write_text(report, encoding="utf-8", newline="\n")
         print(headline)
