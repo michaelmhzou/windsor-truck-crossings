@@ -1,10 +1,24 @@
 # Windsor Truck Border Crossings
 
-**[Open the interactive dashboard](https://michaelmhzou.github.io/windsor-truck-crossings/)** · [Download Power BI](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings/main/powerbi/Windsor.pbix) · [Explore the DAX model](powerbi/) · [View the SQL](analysis.sql)
+**[Open the interactive dashboard](https://michaelmhzou.github.io/windsor-truck-crossings/)** · [Tableau Public](https://public.tableau.com/app/profile/michael.zou5283/viz/Windsor-Trucks-Portfolio/Borderworkloadbymonth) · [Download Power BI](https://raw.githubusercontent.com/michaelmhzou/windsor-truck-crossings/main/powerbi/Windsor.pbix) · [Explore the DAX model](powerbi/) · [View the SQL](analysis.sql)
 
 **Can freight planners use Ontario's truck traffic trend to plan for Windsor?** This monthly analysis compares Canada-bound truck entries at Windsor with the rest of Ontario, adjusts for month length and tracks the share crossing the Gordie Howe International Bridge.
 
 **[Read the October 2026 executive briefing (PDF, 2 pages)](Windsor-Freight-Briefing-2026-10.pdf)** for a snapshot of daily demand, Ontario comparisons and staffing considerations. The briefing uses preliminary figures and stays fixed as the dashboard updates.
+
+### Tableau Public · Truck workload through October 2026
+
+[Open both Tableau dashboards](https://public.tableau.com/app/profile/michael.zou5283/viz/Windsor-Trucks-Portfolio/Borderworkloadbymonth) · [View the year-over-year chart](tableau/Truck-Change.png)
+
+Windsor recorded **131,870 entries in October**, up 4.39% from September. October had one more day, so average daily workload rose only **1.02%** to 4,253.87 entries. For daily staffing, the calendar-adjusted comparison gives a clearer picture of demand.
+
+[![Monthly and daily truck entries at Windsor and elsewhere in Ontario, November 2024 to October 2026](tableau/Truck-Workload.png)](https://public.tableau.com/app/profile/michael.zou5283/viz/Windsor-Trucks-Portfolio/Borderworkloadbymonth)
+
+**Try it.** Filter **Area** to Windsor and hover over a point to compare the two charts. Select September 2026 to see 126,327 entries on the card. Click blank chart space and set **Area** and **Period** to **(All)** to reset.
+
+**How the measures work.** Daily entries divide monthly counts by calendar days. The second tab compares each month with the same month a year earlier, in entries and as a percentage of the prior count. The KPI uses `{ EXCLUDE [Area] : MAX([Period]) }` to find the latest selected month, then displays each area's value for that month. Ontario's overall change uses combined counts. Windsor's 29.65% increase and the 15.85% decline elsewhere left Ontario down 0.47% year over year.
+
+*Tableau uses a fixed extract from [Statistics Canada table 24-10-0052-01](https://doi.org/10.25318/2410005201-eng). August–October 2026 figures are preliminary. The repository refresh does not update Tableau Public.*
 
 <!-- snapshot -->
 ## October 2026 (preliminary)
